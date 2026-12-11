@@ -18,7 +18,7 @@ svg {
   height: auto;
 }
 
-/* 2. ДОСТУПНОСТЬ: SKIP-LINK И ВИДИМЫЙ ФОКУС (A11Y) */
+/* 2. ДОСТУПНОСТЬ: SKIP-LINK, ФОКУС И КНОПКА МЕНЮ (A11Y) */
 .skip-link {
   position: absolute;
   top: -999px;
@@ -30,7 +30,7 @@ svg {
   font-weight: 600;
   z-index: 10000;
   text-decoration: none;
-  box-shadow: 0 4px 12px rgba(0, 87, 184, 0.4);
+  box-shadow: 0 4px 12px rgba(0, 98, 204, 0.35);
   transition: top 0.2s ease;
 }
 
@@ -39,15 +39,14 @@ svg {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-primary) !important;
-  outline-offset: 3px !important;
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
 }
 
-/* Кнопка-гамбургер для мобильной навигации */
 .site-header__menu-toggle {
   display: none;
   background: transparent;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-sm);
   padding: 8px 10px;
   cursor: pointer;
@@ -55,6 +54,7 @@ svg {
   min-height: 44px;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .site-header__menu-icon,
@@ -84,48 +84,81 @@ svg {
   bottom: -6px;
 }
 
-/* Адаптивная обертка для широких таблиц */
+/* Анимация кнопки бургера в крестик при открытии */
+.site-header__menu-toggle--active .site-header__menu-icon {
+  background-color: transparent;
+}
+
+.site-header__menu-toggle--active .site-header__menu-icon::before {
+  top: 0;
+  transform: rotate(45deg);
+}
+
+.site-header__menu-toggle--active .site-header__menu-icon::after {
+  bottom: 0;
+  transform: rotate(-45deg);
+}
+
 .table-wrapper {
   width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
 
-/* 3. КОМПАКТНЫЕ СМАРТФОНЫ И ПЛАНШЕТЫ (< 768PX) */
-@media (max-width: 767.98px) {
-  /* Шапка и мобильное бургер-меню */
+/* 3. МОБИЛЬНЫЕ УСТРОЙСТВА И ПЛАНШЕТЫ (< 992PX): ОБЩАЯ НАВИГАЦИЯ */
+@media (max-width: 991.98px) {
   .site-header__menu-toggle {
     display: inline-flex;
+    order: 2;
   }
 
   .site-header__inner {
+    height: auto;
+    min-height: 68px;
     flex-wrap: wrap;
     gap: var(--space-sm);
-    padding-top: var(--space-sm);
-    padding-bottom: var(--space-sm);
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .site-header__logo {
+    margin-right: auto;
+    order: 1;
+  }
+
+  .site-header__actions {
+    order: 3;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
 
   .site-header__search {
-    order: 3;
-    width: 100%;
-    margin-top: var(--space-xs);
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
-  .site-header__search-input {
+  .site-header__search-input,
+  .site-header__search-input:focus {
     width: 100%;
+  }
+
+  .site-header__action-btn {
+    flex-shrink: 0;
   }
 
   .site-nav {
     display: none;
     order: 4;
     width: 100%;
-    background-color: rgba(255, 255, 255, 0.88);
+    background-color: rgba(255, 255, 255, 0.92);
     backdrop-filter: blur(24px) saturate(180%);
     -webkit-backdrop-filter: blur(24px) saturate(180%);
     border: 1px solid rgba(0, 0, 0, 0.08);
     border-radius: var(--radius-lg);
     padding: var(--space-md);
-    margin-top: var(--space-sm);
+    margin-top: var(--space-xs);
     box-shadow: 0 16px 36px rgba(0, 0, 0, 0.12);
   }
 
@@ -158,6 +191,19 @@ svg {
     background-color: rgba(0, 0, 0, 0.06);
   }
 
+  .catalog-sidebar,
+  .order-summary {
+    position: static;
+  }
+}
+
+/* 4. КОМПАКТНЫЕ СМАРТФОНЫ (< 768PX) */
+@media (max-width: 767.98px) {
+  .container {
+    padding-left: var(--space-md);
+    padding-right: var(--space-md);
+  }
+
   /* Hero-секция */
   .hero {
     padding-top: var(--space-xl);
@@ -171,22 +217,32 @@ svg {
   }
 
   .hero__title {
-    font-size: 1.75rem;
-    line-height: 1.25;
+    font-size: 1.85rem;
+    line-height: 1.15;
   }
 
   .hero__description {
     font-size: 1rem;
+    margin-left: auto;
+    margin-right: auto;
   }
 
+  .hero__buttons,
   .hero__actions {
     flex-direction: column;
     align-items: stretch;
   }
 
+  .hero__buttons .button,
   .hero__actions .button {
     width: 100%;
     min-height: 48px;
+  }
+
+  .hero__stats {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-lg);
   }
 
   .hero__image-wrapper {
@@ -195,145 +251,161 @@ svg {
     margin: 0 auto;
   }
 
-  /* Сетка преимуществ */
-  .advantages__grid,
-  .advantages-grid {
+  /* Одноколоночные сетки на мобильных */
+  .grid-features,
+  .grid-catalog,
+  .grid-2col,
+  .grid-3col,
+  .grid-4col,
+  .catalog-layout,
+  .product-detail-layout,
+  .order-layout,
+  .order-form__grid,
+  .form__grid {
     grid-template-columns: 1fr;
     gap: var(--space-md);
   }
 
-  /* Сетка каталога */
-  .catalog__grid,
-  .products-grid,
-  .popular-products__grid {
-    grid-template-columns: 1fr;
-    gap: var(--space-md);
+  .order-form,
+  .form {
+    padding: var(--space-lg);
   }
 
-  /* Страница товара: детальная карточка */
-  .product-detail,
-  .product-view {
-    grid-template-columns: 1fr;
-    gap: var(--space-lg);
+  .order-form__input,
+  .order-form__select,
+  .order-form__textarea,
+  .form__input,
+  .form__select,
+  .form__textarea {
+    min-height: 48px;
+    font-size: 16px;
   }
 
-  .product-detail__gallery {
-    max-width: 320px;
-    margin: 0 auto;
-  }
-
-  .product-detail__actions {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .product-detail__actions .button {
+  .order-form__submit,
+  .form__submit {
     width: 100%;
     min-height: 48px;
   }
 
   /* Карточное представление таблицы характеристик на смартфонах */
-  .product-specs__table,
-  .product-table {
+  .table-wrapper {
+    overflow-x: visible;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .table,
+  .product-table,
+  .product-specs__table {
     display: block;
     width: 100%;
     border: none;
   }
 
-  .product-specs__table thead,
-  .product-table thead {
-    position: absolute;
-    top: -9999px;
-    left: -9999px;
-    visibility: hidden;
+  .table__caption {
+    display: block;
+    padding: var(--space-md);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-subtle);
+    margin-bottom: var(--space-sm);
   }
 
-  .product-specs__table tbody,
-  .product-table tbody {
+  .table thead,
+  .product-table thead,
+  .product-specs__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .table tbody,
+  .table tfoot,
+  .product-table tbody,
+  .product-specs__table tbody {
     display: block;
   }
 
-  .product-specs__table tr,
-  .product-table tr {
+  .table tbody tr,
+  .table tfoot tr,
+  .product-table tr,
+  .product-specs__table tr {
     display: block;
     background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-border-subtle);
     border-radius: var(--radius-md);
     margin-bottom: var(--space-sm);
     padding: var(--space-sm) var(--space-md);
+    box-shadow: var(--shadow-sm);
   }
 
-  .product-specs__table td,
-  .product-specs__table th,
+  .table th[scope="row"],
+  .product-table th[scope="row"],
+  .product-specs__table th[scope="row"] {
+    display: block;
+    width: 100%;
+    padding: 8px 0 6px;
+    border: none;
+    border-bottom: 1px solid var(--color-border-subtle);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--color-text);
+    text-align: left;
+  }
+
+  .table td,
   .product-table td,
-  .product-table th {
+  .product-specs__table td {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
     padding: 8px 0;
     border: none;
-    border-bottom: 1px dashed var(--color-surface-muted);
-    font-size: 0.9rem;
+    border-bottom: 1px dashed var(--color-border);
+    font-size: 0.875rem;
     text-align: right;
   }
 
-  .product-specs__table tr td:last-child,
-  .product-table tr td:last-child {
+  .table tr td:last-child,
+  .product-table tr td:last-child,
+  .product-specs__table tr td:last-child {
     border-bottom: none;
   }
 
-  .product-specs__table td::before,
-  .product-table td::before {
+  .table td::before,
+  .product-table td::before,
+  .product-specs__table td::before {
     content: attr(data-label);
     font-weight: 600;
     color: var(--color-text-muted);
     text-align: left;
-    margin-right: var(--space-md);
     flex-shrink: 0;
   }
 
-  /* Форма оформления заказа */
-  .order-layout,
-  .order-form__grid {
-    grid-template-columns: 1fr;
-    gap: var(--space-lg);
-  }
-
-  .order-form__row {
-    flex-direction: column;
-    gap: var(--space-sm);
-  }
-
-  .order-form__field {
-    width: 100%;
-  }
-
-  .order-form__input,
-  .order-form__select,
-  .order-form__textarea {
-    min-height: 48px;
-    font-size: 16px; /* Предотвращение зума в iOS */
-  }
-
-  .order-form__submit {
-    width: 100%;
-    min-height: 48px;
-  }
-
   /* Подвал сайта */
-  .site-footer__grid {
+  .site-footer__grid,
+  .footer__grid {
     grid-template-columns: 1fr;
     gap: var(--space-lg);
     text-align: center;
   }
 
-  .site-footer__bottom {
+  .site-footer__socials,
+  .footer__socials {
+    justify-content: center;
+  }
+
+  .site-footer__bottom,
+  .footer__bottom {
     flex-direction: column;
     gap: var(--space-sm);
     text-align: center;
   }
 
-  /* Модальное окно */
   .modal__content {
     width: 94%;
     padding: var(--space-lg);
@@ -341,130 +413,106 @@ svg {
   }
 }
 
-/* 4. СРЕДНИЕ ЭКРАНЫ И ПЛАНШЕТЫ (768PX – 991.98PX) */
+/* 5. СРЕДНИЕ ЭКРАНЫ И ПЛАНШЕТЫ (768PX – 991.98PX) */
 @media (min-width: 768px) and (max-width: 991.98px) {
-  .site-header__menu-toggle {
-    display: inline-flex;
+  .hero__container {
+    grid-template-columns: 1fr;
+    text-align: center;
   }
 
-  .site-nav {
-    display: none;
-    order: 4;
-    width: 100%;
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: var(--space-md);
-    margin-top: var(--space-sm);
+  .hero__description {
+    margin-left: auto;
+    margin-right: auto;
   }
 
-  .site-nav.site-nav--open {
-    display: block;
+  .hero__buttons,
+  .hero__stats {
+    justify-content: center;
   }
 
-  .site-nav__list {
-    flex-direction: column;
-    gap: var(--space-xs);
-  }
-
-  .advantages__grid,
-  .advantages-grid {
+  .grid-features,
+  .grid-catalog,
+  .grid-2col,
+  .grid-3col,
+  .grid-4col {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .catalog__grid,
-  .products-grid,
-  .popular-products__grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .catalog-layout {
+  .catalog-layout,
+  .product-detail-layout,
+  .order-layout {
     grid-template-columns: 1fr;
   }
 
-  .catalog-filters {
-    margin-bottom: var(--space-lg);
-  }
-
-  .site-footer__grid {
+  .site-footer__grid,
+  .footer__grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
-/* 5. НОУТБУКИ И ДЕСКТОПЫ (992PX – 1199.98PX) */
+/* 6. НОУТБУКИ И ДЕСКТОПЫ (992PX – 1199.98PX) */
 @media (min-width: 992px) {
   .site-header__menu-toggle {
-    display: none !important;
+    display: none;
   }
 
   .site-nav {
-    display: block !important;
+    display: flex;
   }
 
   .site-nav__list {
-    display: flex;
     flex-direction: row;
     gap: var(--space-md);
   }
 
-  .catalog__grid,
-  .products-grid,
-  .popular-products__grid {
+  .grid-catalog {
     grid-template-columns: repeat(3, 1fr);
   }
 
   .catalog-layout {
-    display: grid;
     grid-template-columns: 260px 1fr;
     gap: var(--space-xl);
   }
 }
 
-/* 6. ШИРОКОФОРМАТНЫЕ МОНИТОРЫ (>= 1200PX) */
+/* 7. ШИРОКОФОРМАТНЫЕ МОНИТОРЫ (>= 1200PX) */
 @media (min-width: 1200px) {
-  .catalog__grid,
-  .popular-products__grid {
+  .grid-catalog {
     grid-template-columns: repeat(4, 1fr);
   }
 
   .container {
     max-width: 1240px;
-    margin-left: auto;
-    margin-right: auto;
-    padding-left: var(--space-lg);
-    padding-right: var(--space-lg);
   }
 }
 
-/* 7. УЗКИЕ МОБИЛЬНЫЕ УСТРОЙСТВА (360PX – 430PX) */
+/* 8. УЗКИЕ МОБИЛЬНЫЕ УСТРОЙСТВА (360PX – 430PX) */
 @media (max-width: 430px) {
   .site-header__logo span {
-    font-size: 1rem;
-  }
-
-  .site-header__actions {
-    gap: var(--space-xs);
-  }
-
-  .site-header__action-btn {
-    width: 38px;
-    height: 38px;
-    padding: 6px;
+    font-size: 1.05rem;
   }
 
   .hero__title {
-    font-size: 1.5rem;
-  }
-
-  .product-card {
-    padding: var(--space-sm);
+    font-size: 1.65rem;
   }
 
   .product-card__title {
     font-size: 1rem;
   }
 
-  .product-card__price-current {
+  .product-card__price {
     font-size: 1.15rem;
+  }
+}
+
+/* 9. УВАЖЕНИЕ НАСТРОЕК СНИЖЕНИЯ АНИМАЦИИ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
